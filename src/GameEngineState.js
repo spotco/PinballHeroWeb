@@ -428,6 +428,7 @@ export class GameEngineState extends FlxState {
 		if (this._gamecamera == null) {
 			neu_camera = new FlxCamera(0, 0, 1000 / GameEngineState.ZOOM_CONST, 500 / GameEngineState.ZOOM_CONST);
 			neu_camera.antialiasing = true;
+			neu_camera.bgColor = 0xFF79BA66;
 		} else {
 			neu_camera = FlxG.camera;
 		}

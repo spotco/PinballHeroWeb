@@ -7,37 +7,17 @@ export class BackgroundManager extends FlxGroup {
 
   constructor(g) {
     super();
+    this._game = g;
     this._background_tiles = Object.create(null);
     this._background_keys = [];
+    this._pattern = null;
+    this._patternImg = null;
+    this._patternCtx = null;
   }
 
   game_update(g) {
-    const keys = this.get_all_viewed_keys(g);
-    for (let i = 0; i < keys.length; i++) {
-      const key = keys[i];
-      const parts = key.split('_');
-      const xc = Number(parts[0]) * BackgroundManager.TILE_WID;
-      const yc = Number(parts[1]) * BackgroundManager.TILE_HEI;
-      if (this._background_tiles[key] == null) {
-        this._background_tiles[key] = this.cons_tile(xc, yc, g);
-      }
-      if (this._background_keys.indexOf(key) === -1) {
-        this._background_keys.push(key);
-      }
-      const spr = this._background_tiles[key];
-      if (!spr.alive) {
-        spr.revive();
-      }
-    }
-
-    for (let i = this._background_keys.length - 1; i >= 0; i--) {
-      const key = this._background_keys[i];
-      const sprite = this._background_tiles[key];
-      if (keys.indexOf(key) === -1) {
-        this._background_keys.splice(i, 1);
-        sprite.kill();
-      }
-    }
+    this._game = g;
+    this._background_keys = this.get_all_viewed_keys(g);
   }
 
   get_all_viewed_keys(g) {
@@ -76,7 +56,36 @@ export class BackgroundManager extends FlxGroup {
   cons_tile(x, y, g) {
     const tmp = new FlxSprite(x, y, Resource.CHERCKERTILE);
     tmp.cameras = [g._gamecamera];
-    this.add(tmp);
     return tmp;
+  }
+
+  draw(ctx, camera) {
+    if (!this.visible || !this.exists) return;
+    if (this._game && this._game._gamecamera && camera !== this._game._gamecamera) return;
+
+    const img = Resource.getImage(Resource.CHERCKERTILE);
+    if (!img) return;
+
+    if (!this._pattern || this._patternImg !== img || this._patternCtx !== ctx) {
+      this._pattern = ctx.createPattern(img, 'repeat');
+      this._patternImg = img;
+      this._patternCtx = ctx;
+    }
+    if (!this._pattern) return;
+
+    const zoom = Math.max(0.1, camera.zoom || 1);
+    const halfW = (FlxG.width * 0.5) / zoom + 256;
+    const halfH = (FlxG.height * 0.5) / zoom + 256;
+    const shakeX = (camera._fxShakeOffset ? camera._fxShakeOffset.x : 0) / zoom;
+    const shakeY = (camera._fxShakeOffset ? camera._fxShakeOffset.y : 0) / zoom;
+    const left = Math.floor(camera._focus.x - halfW - Math.abs(shakeX));
+    const top = Math.floor(camera._focus.y - halfH - Math.abs(shakeY));
+    const width = Math.ceil((halfW + Math.abs(shakeX)) * 2);
+    const height = Math.ceil((halfH + Math.abs(shakeY)) * 2);
+
+    ctx.save();
+    ctx.fillStyle = this._pattern;
+    ctx.fillRect(left, top, width, height);
+    ctx.restore();
   }
 }
