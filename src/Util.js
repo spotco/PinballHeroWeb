@@ -16,6 +16,30 @@ export class Util {
   static MOVE_UP = ['W', 'UP'];
   static MOVE_DOWN = ['S', 'DOWN'];
 
+  static _virtual_tilts = { up: false, down: false, left: false, right: false };
+
+  static queue_tilt(dir) {
+    if (dir && Object.prototype.hasOwnProperty.call(Util._virtual_tilts, dir)) {
+      Util._virtual_tilts[dir] = true;
+    }
+  }
+
+  static consume_tilt(dir) {
+    if (!dir || !Object.prototype.hasOwnProperty.call(Util._virtual_tilts, dir)) {
+      return false;
+    }
+    const val = Util._virtual_tilts[dir];
+    Util._virtual_tilts[dir] = false;
+    return val;
+  }
+
+  static clear_tilts() {
+    Util._virtual_tilts.up = false;
+    Util._virtual_tilts.down = false;
+    Util._virtual_tilts.left = false;
+    Util._virtual_tilts.right = false;
+  }
+
   static USE_SLOT1 = ['SPACE'];
   static USE_SLOT2 = ['Z'];
   static USE_SLOT3 = ['X'];

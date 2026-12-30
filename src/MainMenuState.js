@@ -21,7 +21,9 @@ export class MainMenuState extends FlxState {
 
 	update() {
 		super.update();
-		if ((!this._last && FlxG.keys.any()) || FlxG.mouse.justReleased()) {
+		if ((!this._last && FlxG.keys.any()) || FlxG.mouse.justReleased() || FlxG.screenTapped()) {
+			const save = Util.load_save();
+			Util.save_progress({ runsStarted: (save.runsStarted || 0) + 1 });
 			GameEngineState._current_level = 0;
 			FlxG.play(Resource.SFX_POWERUP);
 			FlxG.switchState(new GameEngineState());

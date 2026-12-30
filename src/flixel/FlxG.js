@@ -80,8 +80,8 @@ class MouseManager {
   }
 
   _onDown(x, y) {
-    this.screenX = x;
-    this.screenY = y;
+    if (typeof x === 'number') this.screenX = x;
+    if (typeof y === 'number') this.screenY = y;
     if (!this._down) {
       this._pendingJustPressed = true;
     }
@@ -89,13 +89,13 @@ class MouseManager {
   }
 
   _onMove(x, y) {
-    this.screenX = x;
-    this.screenY = y;
+    if (typeof x === 'number') this.screenX = x;
+    if (typeof y === 'number') this.screenY = y;
   }
 
   _onUp(x, y) {
-    this.screenX = x;
-    this.screenY = y;
+    if (typeof x === 'number') this.screenX = x;
+    if (typeof y === 'number') this.screenY = y;
     if (this._down) {
       this._pendingJustReleased = true;
     }
@@ -174,6 +174,33 @@ export class FlxG {
   static _bgmSource = null;
   static _bgmGain = null;
   static _bgmRequestId = 0;
+  static _muteListeners = [];
+  static _screenTapped = false;
+  static _pendingScreenTap = false;
+
+  static triggerScreenTap() {
+    FlxG._pendingScreenTap = true;
+  }
+
+  static screenTapped() {
+    return FlxG._screenTapped;
+  }
+
+  static _updateScreenTap() {
+    FlxG._screenTapped = FlxG._pendingScreenTap;
+    FlxG._pendingScreenTap = false;
+  }
+
+  static _clearScreenTap() {
+    FlxG._screenTapped = false;
+    FlxG._pendingScreenTap = false;
+  }
+
+  static onMuteChange(fn) {
+    if (typeof fn === 'function' && !FlxG._muteListeners.includes(fn)) {
+      FlxG._muteListeners.push(fn);
+    }
+  }
 
   static resetCameras(cam) {
     FlxG.cameras.length = 0;
@@ -350,6 +377,12 @@ export class FlxG {
     } else if (FlxG._curBgmKey) {
       FlxG.unlockAudio();
       FlxG._startBgmNow(FlxG._curBgmKey, FlxG._curBgmVolume);
+    }
+
+    for (let i = 0; i < FlxG._muteListeners.length; i++) {
+      try {
+        FlxG._muteListeners[i](FlxG.mute);
+      } catch (_e) {}
     }
   }
 

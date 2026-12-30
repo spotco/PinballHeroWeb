@@ -28,7 +28,7 @@ export class GameEndState extends FlxState {
 
 	update() {
 		super.update();
-		if ((!this._last && FlxG.keys.any()) || FlxG.mouse.justReleased()) {
+		if ((!this._last && FlxG.keys.any()) || FlxG.mouse.justReleased() || FlxG.screenTapped()) {
 			FlxG.switchState(new MainMenuState());
 			FlxG.play(Resource.SFX_POWERUP);
 			return;

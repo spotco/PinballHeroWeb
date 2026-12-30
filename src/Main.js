@@ -248,6 +248,143 @@ function attachDebugAPI(game) {
 	};
 }
 
+const SPEAKER_ON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+const SPEAKER_MUTE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+
+function setupTouchControls(game) {
+	const markTouchDevice = () => {
+		if (!document.body.classList.contains('is-touch')) {
+			document.body.classList.add('is-touch');
+		}
+	};
+	if ((navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+		(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)) {
+		markTouchDevice();
+	}
+	window.addEventListener('touchstart', markTouchDevice, { passive: true, once: true });
+
+	const muteBtn = document.getElementById('btn-mute');
+	const syncMuteUI = (muted) => {
+		if (!muteBtn) return;
+		const isMuted = !!muted;
+		muteBtn.classList.toggle('is-muted', isMuted);
+		muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+		muteBtn.innerHTML = (isMuted ? SPEAKER_MUTE_SVG : SPEAKER_ON_SVG) +
+			`<span id="btn-mute-label">${isMuted ? 'MUTED' : 'SFX ON'}</span>`;
+	};
+
+	if (muteBtn) {
+		let handledByPointer = false;
+		let resetTimer = 0;
+
+		muteBtn.addEventListener('pointerdown', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			FlxG.unlockAudio();
+			FlxG.toggleMute();
+			handledByPointer = true;
+			if (resetTimer) clearTimeout(resetTimer);
+			resetTimer = setTimeout(() => { handledByPointer = false; }, 400);
+		});
+
+		muteBtn.addEventListener('pointerup', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+		});
+
+		muteBtn.addEventListener('click', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			if (!handledByPointer) {
+				FlxG.unlockAudio();
+				FlxG.toggleMute();
+			}
+		});
+	}
+
+	FlxG.onMuteChange(syncMuteUI);
+	syncMuteUI(FlxG.mute);
+
+	const tiltDock = document.getElementById('mobile-tilt-dock');
+	const tiltPad = document.getElementById('mobile-tilt-pad');
+	const tiltMeterFill = document.getElementById('tilt-meter-fill');
+
+	if (tiltPad) {
+		const buttons = tiltPad.querySelectorAll('button[data-tilt]');
+		for (let i = 0; i < buttons.length; i++) {
+			const btn = buttons[i];
+			btn.addEventListener('pointerdown', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				FlxG.unlockAudio();
+				const dir = btn.dataset.tilt;
+				if (dir) {
+					Util.queue_tilt(dir);
+				}
+				btn.classList.add('is-pressed');
+			});
+			const releaseVisual = (e) => {
+				if (e && typeof e.stopPropagation === 'function') {
+					e.stopPropagation();
+				}
+				btn.classList.remove('is-pressed');
+			};
+			btn.addEventListener('pointerup', releaseVisual);
+			btn.addEventListener('pointercancel', releaseVisual);
+			btn.addEventListener('pointerleave', () => btn.classList.remove('is-pressed'));
+			btn.addEventListener('click', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+			});
+		}
+	}
+
+	let lastPadState = '';
+	let lastFillPct = -1;
+
+	const syncTiltUI = () => {
+		if (!tiltPad || !tiltDock) return;
+		const s = game._state;
+		const isPlayable = (s instanceof GameEngineState) && s._current_mode === GameEngineState.MODE_GAME;
+
+		let nextState = 'tilt-hidden';
+		let pct = 0;
+
+		if (isPlayable) {
+			const activeBalls = s._player_balls ? s._player_balls.countLiving() : 0;
+			const tiltCount = s._tilt_count || 0;
+			const tiltMax = s._tilt_count_max || 100;
+			pct = Math.max(0, Math.min(100, Math.round((tiltCount / tiltMax) * 100)));
+
+			if (activeBalls <= 0) {
+				nextState = 'tilt-idle';
+			} else if (tiltCount >= tiltMax) {
+				nextState = 'tilt-ready';
+			} else {
+				nextState = 'tilt-charging';
+			}
+		}
+
+		if (nextState !== lastPadState) {
+			lastPadState = nextState;
+			const hidden = nextState === 'tilt-hidden';
+			tiltDock.classList.toggle('is-hidden', hidden);
+			tiltPad.classList.toggle('tilt-hidden', hidden);
+			tiltPad.classList.toggle('tilt-ready', nextState === 'tilt-ready');
+			tiltPad.classList.toggle('tilt-charging', nextState === 'tilt-charging');
+			tiltPad.classList.toggle('tilt-idle', nextState === 'tilt-idle');
+		}
+
+		if (tiltMeterFill && pct !== lastFillPct) {
+			lastFillPct = pct;
+			tiltMeterFill.style.width = pct + '%';
+		}
+	};
+
+	game.onAfterRender = syncTiltUI;
+	syncTiltUI();
+}
+
 async function boot() {
 	const canvas = document.getElementById('game-canvas');
 	if (!canvas) {
@@ -277,6 +414,7 @@ async function boot() {
 	FlxG.mute = !!save.mute;
 
 	const game = new FlxGame(canvas, MainMenuState, 1000, 500);
+	setupTouchControls(game);
 	attachDebugAPI(game);
 	game.start();
 }

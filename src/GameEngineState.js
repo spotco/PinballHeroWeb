@@ -116,6 +116,7 @@ export class GameEngineState extends FlxState {
 
 	create() {
 		super.update();
+		Util.clear_tilts();
 		Util.play_bgm(Resource.BGM_WORLD);
 		GameEngineState.inst = this;
 
@@ -283,7 +284,7 @@ export class GameEngineState extends FlxState {
 			this._hud.game_update(this);
 			this.update_gameobjs();
 			this.update_particles();
-			if ((FlxG.keys.any() && !this._last_keys_any) || FlxG.mouse.justReleased()) {
+			if ((FlxG.keys.any() && !this._last_keys_any) || FlxG.mouse.justReleased() || FlxG.screenTapped()) {
 				FlxG.switchState(new GameEngineState());
 				FlxG.play(Resource.SFX_POWERUP);
 			}
@@ -331,6 +332,7 @@ export class GameEngineState extends FlxState {
 
 	_complete_airship_landing() {
 		this._current_mode = GameEngineState.MODE_GAME;
+		Util.clear_tilts();
 		if (this._transition_airship != null) {
 			this.remove(this._transition_airship);
 		}
@@ -568,33 +570,37 @@ export class GameEngineState extends FlxState {
 	}
 
 	update_shoot_ball() {
-		if (FlxG.mouse.justReleased() && this._player_balls_in_queue.countLiving() > 0 && this._hold_mouse_ct > 20) {
-			let hb = 0;
-			for (let i = 0; i < this._player_balls_in_queue.length; i++) {
-				const m = this._player_balls_in_queue.members[i];
-				if (m && m.alive && m.is_nth_is_group(this._player_balls_in_queue) === 0) {
-					hb = m._spawn_ct;
-					m.kill();
-					break;
+		if (FlxG.mouse.justReleased()) {
+			if (this._player_balls_in_queue.countLiving() > 0 && this._hold_mouse_ct > 20) {
+				let hb = 0;
+				for (let i = 0; i < this._player_balls_in_queue.length; i++) {
+					const m = this._player_balls_in_queue.members[i];
+					if (m && m.alive && m.is_nth_is_group(this._player_balls_in_queue) === 0) {
+						hb = m._spawn_ct;
+						m.kill();
+						break;
+					}
 				}
+
+				const neu_ball = GameEngineState.cons(PlayerBall, this._player_balls)
+					.init(hb)
+					.set_centered_position(this._current_town.get_center().x, this._current_town.get_center().y);
+				neu_ball._launched_ct = 0;
+				const dir = Util.normalized(
+					Util.wmouse_x() - this._current_town.get_center().x,
+					Util.wmouse_y() - this._current_town.get_center().y
+				);
+				const scf = this._hold_mouse_ct / this._hold_mouse_ct_max;
+				dir.scaleBy(2 + 9 * scf);
+				neu_ball.velocity.x = dir.x;
+				neu_ball.velocity.y = dir.y;
+
+				this._chatmanager.push_message(neu_ball.get_name() + ' sets out for adventure!');
+				FlxG.play(Resource.SFX_BULLET4);
 			}
-
-			const neu_ball = GameEngineState.cons(PlayerBall, this._player_balls)
-				.init(hb)
-				.set_centered_position(this._current_town.get_center().x, this._current_town.get_center().y);
-			neu_ball._launched_ct = 0;
-			const dir = Util.normalized(
-				Util.wmouse_x() - this._current_town.get_center().x,
-				Util.wmouse_y() - this._current_town.get_center().y
-			);
-			const scf = this._hold_mouse_ct / this._hold_mouse_ct_max;
-			dir.scaleBy(2 + 9 * scf);
 			this._hold_mouse_ct = 0;
-			neu_ball.velocity.x = dir.x;
-			neu_ball.velocity.y = dir.y;
-
-			this._chatmanager.push_message(neu_ball.get_name() + ' sets out for adventure!');
-			FlxG.play(Resource.SFX_BULLET4);
+		} else if (!FlxG.mouse.pressed()) {
+			this._hold_mouse_ct = 0;
 		}
 	}
 
@@ -642,10 +648,14 @@ export class GameEngineState extends FlxState {
 	}
 
 	update_tilt() {
-		const tilt_up = Util.is_key(Util.MOVE_UP, true);
-		const tilt_down = Util.is_key(Util.MOVE_DOWN, true);
-		const tilt_left = Util.is_key(Util.MOVE_LEFT, true);
-		const tilt_right = Util.is_key(Util.MOVE_RIGHT, true);
+		const vt_up = Util.consume_tilt('up');
+		const vt_down = Util.consume_tilt('down');
+		const vt_left = Util.consume_tilt('left');
+		const vt_right = Util.consume_tilt('right');
+		const tilt_up = Util.is_key(Util.MOVE_UP, true) || vt_up;
+		const tilt_down = Util.is_key(Util.MOVE_DOWN, true) || vt_down;
+		const tilt_left = Util.is_key(Util.MOVE_LEFT, true) || vt_left;
+		const tilt_right = Util.is_key(Util.MOVE_RIGHT, true) || vt_right;
 		if ((tilt_down || tilt_left || tilt_right || tilt_up) && this._tilt_count >= this._tilt_count_max) {
 			FlxG.play(Resource.SFX_ROCKBREAK);
 
@@ -725,7 +735,7 @@ export class GameEngineState extends FlxState {
 		this._aimretic_r.set_position(this._current_town.get_center().x, this._current_town.get_center().y - 150);
 
 		let next_hero_popup_tar_alpha = 1;
-		if (FlxG.mouse.pressed() && this._player_balls_in_queue.countLiving() > 0) {
+		if (!this._cutscene_camera_event && FlxG.mouse.pressed() && this._player_balls_in_queue.countLiving() > 0) {
 			const pct = this._hold_mouse_ct / this._hold_mouse_ct_max;
 
 			this._aimretic_l.angle =
