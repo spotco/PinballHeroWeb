@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pinball Hero</title>
+  <link rel="icon" type="image/png" href="img/character/Hero1.png">
+  <style>
+    @font-face {
+      font-family: 'NokiaFC22';
+      src: url('fonts/nokiafc22.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      color: #aaa;
+      font-family: 'NokiaFC22', monospace;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #game-canvas {
+      display: block;
+      width: min(100vw, 200dvh);
+      height: auto;
+      max-width: 100vw;
+      max-height: 100dvh;
+      aspect-ratio: 2 / 1;
+      background: #000;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .overlay-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.35);
+      z-index: 10;
+    }
+
+    .overlay-footer a {
+      pointer-events: auto;
+      color: rgba(255, 255, 255, 0.4);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .overlay-footer a:hover {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas" width="1000" height="500"></canvas>
+  <div class="overlay-footer">
+    <span>Drag/Hold Click: Aim &amp; Launch | WASD / Arrows: Tilt | M: Mute</span>
+    <a href="https://github.com/spotco/pinballhero" target="_blank" rel="noopener noreferrer">original source</a>
+  </div>
+  <script type="module" src="src/Main.js"></script>
+</body>
+</html>

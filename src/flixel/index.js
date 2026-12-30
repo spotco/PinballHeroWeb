@@ -1,0 +1,12 @@
+export { FlxPoint } from './FlxPoint.js';
+export { Vector3D } from './Vector3D.js';
+export { FlxBasic } from './FlxBasic.js';
+export { FlxObject } from './FlxObject.js';
+export { FlxSprite } from './FlxSprite.js';
+export { FlxGroup } from './FlxGroup.js';
+export { FlxText } from './FlxText.js';
+export { FlxBar } from './FlxBar.js';
+export { FlxCamera } from './FlxCamera.js';
+export { FlxState } from './FlxState.js';
+export { FlxG } from './FlxG.js';
+export { FlxGame } from './FlxGame.js';
