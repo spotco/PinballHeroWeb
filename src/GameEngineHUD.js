@@ -21,23 +21,19 @@ export class GameEngineHUD extends FlxGroup {
 		this._gameover_ui_alpha = 0;
 		this._castle_finish_ui_alpha = 0;
 		this._castle_finish_ui_remaining_messages = [];
-		this._tilt_bar_pct = 0;
+		this._tilt_bar_pct = -1;
 
 		this._tiltBar = new FlxSprite(963, 0, Resource.HUD_TILTBAR).set_cameras([g._hudcamera]);
 		this._tiltBar._customDraw = (ctx) => {
 			const pct = Math.max(0, Math.min(1, this._tilt_bar_pct));
 			const tar = Resource.getImage(pct >= 1.0 ? Resource.HUD_TILTBAR_FULL : Resource.HUD_TILTBAR);
-			const empty = Resource.getImage(Resource.HUD_TILTBAR_EMPTY);
 			if (!tar) return;
 			const w = tar.naturalWidth || tar.width;
 			const h = tar.naturalHeight || tar.height;
-			ctx.drawImage(tar, 0, 0, w, h, 0, 0, w, h);
-			if (empty && pct < 1.0) {
-				const sy = h * pct;
-				const sh = h - sy;
-				if (sh > 0) {
-					ctx.drawImage(empty, 0, sy, w, sh, 0, 0, w, sh);
-				}
+			const fillH = Math.round(h * pct);
+			if (fillH > 0) {
+				const dy = h - fillH;
+				ctx.drawImage(tar, 0, dy, w, fillH, 0, dy, w, fillH);
 			}
 		};
 		this.add(this._tiltBar);

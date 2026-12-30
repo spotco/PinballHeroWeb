@@ -59,15 +59,15 @@
 - [x] `src/GameEngineState.js` (all 4 levels, airship intro & transitions, aiming/launch, tilt, combat, gold bonus heroes, game over retry, victory fadeout)
 
 ## Milestone 4: Reviewer Verification & QA Polish
-- [ ] Zero 404s, zero console errors, zero uncaught exceptions in headless Chromium
-- [ ] Visual inspection of screenshots across:
-  - [ ] Title screen (`MainMenuState`)
-  - [ ] Intro airship arrival over beach
-  - [ ] Active gameplay & aiming reticle (`level1.json`)
-  - [ ] Combat, healthbars, gold drops, particles, tilt bar
-  - [ ] Castle finish cutscenes (levels 1-4: Dog, Old Man, Bones, Princess)
-  - [ ] Inter-level airship transition & all 4 levels (including Dragon boss on level 4)
-  - [ ] Game Over screen & retry preserving current level
-  - [ ] Game End screen & return to title
-- [ ] All Reviewer defects fixed and signed off
-- [ ] Final clean git status & local commits
+- [x] Zero 404s, zero console errors, zero uncaught exceptions in headless Chromium
+- [x] Visual inspection of screenshots across:
+  - [x] Title screen (`MainMenuState`)
+  - [x] Intro airship arrival over beach
+  - [x] Active gameplay & aiming reticle (`level1.json`)
+  - [x] Combat, healthbars, gold drops, particles, tilt bar
+  - [x] Castle finish cutscenes (levels 1-4: Dog, Old Man, Bones, Princess)
+  - [x] Inter-level airship transition & all 4 levels (including Dragon boss on level 4)
+  - [x] Game Over screen & retry preserving current level
+  - [x] Game End screen & return to title
+- [x] All Reviewer defects fixed and signed off
+- [x] Final clean git status & local commits

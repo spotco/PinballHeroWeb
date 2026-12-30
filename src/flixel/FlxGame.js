@@ -103,15 +103,19 @@ export class FlxGame {
       FlxG.unlockAudio();
       const name = mapKeyEventToFlixel(e);
       if (!name) return;
-      if (name === 'M' && !e.repeat) {
-        FlxG.toggleMute();
+      if (name === 'M') {
+        e.preventDefault();
+        if (!e.repeat) {
+          FlxG.toggleMute();
+        }
+        return;
       }
       FlxG.keys._onKeyDown(name);
     };
 
     this._onKeyUp = (e) => {
       const name = mapKeyEventToFlixel(e);
-      if (!name) return;
+      if (!name || name === 'M') return;
       FlxG.keys._onKeyUp(name);
     };
 
